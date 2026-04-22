@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bubble Game - Admin Mode</title>
+    <style>
+        body { margin: 0; overflow: hidden; background: #111; color: white; font-family: sans-serif; }
+        canvas { display: block; }
+        #ui { position: absolute; top: 10px; left: 10px; pointer-events: none; }
+        .stats { background: rgba(0,0,0,0.5); padding: 10px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div id="ui">
+        <div class="stats">
+            <div>Score: <span id="score">0</span></div>
+            <div>Mode: <span id="mode">Free Play</span></div>
+        </div>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('score');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let player = {
+            x: canvas.width / 2,
+            y: canvas.height / 2,
+            radius: 20,
+            color: '#ff0000',
+            score: 0
+        };
+
+        let foods = [];
+        const mouse = { x: player.x, y: player.y };
+
+        // Membuat makanan acak
+        function spawnFood() {
+            if (foods.length < 50) {
+                foods.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: 5,
+                    color: `hsl(${Math.random() * 360}, 70%, 50%)`
+                });
+            }
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+
+        function animate() {
+            ctx.fillStyle = 'rgba(17, 17, 17, 0.2)'; // Efek trail/jejak
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Gerakkan pemain ke arah mouse secara halus
+            player.x += (mouse.x - player.x) * 0.05;
+            player.y += (mouse.y - player.y) * 0.05;
+
+            // Gambar Makanan
+            foods.forEach((food, index) => {
+                ctx.beginPath();
+                ctx.arc(food.x, food.y, food.radius, 0, Math.PI * 2);
+                ctx.fillStyle = food.color;
+                ctx.fill();
+
+                // Logika Memakan (Collision Detection)
+                const dist = Math.hypot(player.x - food.x, player.y - food.y);
+                if (dist < player.radius + food.radius) {
+                    foods.splice(index, 1);
+                    player.radius += 0.5; // Tambah besar
+                    player.score += 10;
+                    scoreEl.innerText = player.score;
+                }
+            });
+
+            // Gambar Pemain
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+            ctx.fillStyle = player.color;
+            ctx.fill();
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // Tambahkan Nama/Skin Text
+            ctx.fillStyle = "white";
+            ctx.textAlign = "center";
+            ctx.fillText("PLAYER", player.x, player.y);
+
+            spawnFood();
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
